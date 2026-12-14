@@ -1,62 +1,64 @@
-# 自动接力协议
+# Automatic relay protocol
 
-让构建方的一个会话当总调度，从第 1 步跑到第 12 步。对抗方的步骤由调度方用 `tools/run_agent_step.sh` 调用，人不用在两个终端之间转达。步骤和分工见 [workflow.md](workflow.md)。
+[中文版](relay-protocol.zh.md)
 
-## 角色
+One builder session acts as the conductor and runs from step 1 to step 12. The conductor calls the attacker's steps with `tools/run_agent_step.sh`, so no person has to pass messages between two terminals. For the steps and the split of work, see [workflow.md](workflow.md).
 
-- **调度方**：构建方的会话。自己完成主责步骤，到对抗方的步骤就写好提示文件、发起调用，读完结果接着往下做。
-- **对抗方**：每一步都是一个新的会话，不记得上一步。连续性靠文件：每次调用都让它先读总日志、设计笔记和自己上一步的报告。
-- **负责人**：只在下面列出的暂停点介入。
+## Roles
 
-## 运行目录
+- **Conductor:** the builder's session. It does the steps it owns. At an attacker step, it writes the prompt file, starts the call, reads the result and carries on.
+- **Attacker:** each step is a new session with no memory of the last one. Continuity lives in files: every call first reads the run log, the design notes and its own previous report.
+- **Owner:** steps in only at the pause points listed below.
 
-每次运行建一个目录 `Task/_notes/run-<日期>-<短名>/`：
+## Run folder
 
-| 文件 | 内容 | 谁写 |
+Each run gets a folder `Task/_notes/run-<date>-<short name>/`:
+
+| File | Contents | Written by |
 |---|---|---|
-| `RUNLOG.md` | 总日志，每步结束追加一行 | 调度方 |
-| `steps/NN-<步骤名>-<agent>.md` | 每一步的报告 | 做这一步的一方 |
-| `raw/` | 每次调用的提示、输出和 `calls.tsv` | 脚本和调度方 |
-| `decisions.md` | 两方分歧：各自的主张、裁决实验、结果 | 双方 |
+| `RUNLOG.md` | The run log, one line appended at the end of each step | Conductor |
+| `steps/NN-<step name>-<agent>.md` | The report of each step | Whoever did the step |
+| `raw/` | The prompt, output and `calls.tsv` of each call | Scripts and conductor |
+| `decisions.md` | Disagreements: each side's claim, the deciding experiment, the result | Both sides |
 
-`RUNLOG.md` 每行的格式：
+Format of each `RUNLOG.md` line:
 
 ```
-| 时间 | 步骤 | 从 → 到 | 做了什么（一句话） | 结论或数字 | 产物路径 | 下一步 |
+| time | step | from → to | what was done (one sentence) | conclusion or number | output path | next step |
 ```
 
-每一步的报告固定六节：
+Every step report has the same six sections:
 
-1. 收到的任务
-2. 做了什么
-3. 证据：数字、脚本、输出路径
-4. 结论，以及它属于哪个证据等级
-5. 未解决的问题和分歧
-6. 交给下一方的具体问题
+1. The task received
+2. What was done
+3. Evidence: numbers, scripts, output paths
+4. Conclusion, and which level of evidence it belongs to
+5. Open questions and disagreements
+6. Specific questions for the next side
 
-每步结束做一次 git commit，提交信息写成 `run <短名> step NN: <一句话>`。盲测期间提交标题保持中性，因为盲测进程可能看到最近的提交。
+Make one git commit at the end of each step, with the message `run <short name> step NN: <one sentence>`. Keep commit titles neutral during blind tests, because a blind-test process may see recent commits.
 
-## 调用对抗方
+## Calling the attacker
 
-1. 把提示写进 `<运行目录>/prompts/NN-<名>.md`，写明本步的问题、要读的文件、交付物位置。
-2. 运行 `tools/run_agent_step.sh <运行目录> NN-<名>-attacker <提示文件>`。可能要几十分钟，放在后台，等完成通知，不要轮询。
-3. 读输出和报告，在 `RUNLOG.md` 记一行，再决定下一步。
-4. 退出码不是 0 或报告缺失时，先读 `raw/*.err`，最多重试 1 次；还失败就记下并暂停问负责人。
+1. Write the prompt into `<run folder>/prompts/NN-<name>.md`. State the question for this step, the files to read, and where the deliverable goes.
+2. Run `tools/run_agent_step.sh <run folder> NN-<name>-attacker <prompt file>`. It may take tens of minutes. Run it in the background and wait for the completion notice; do not poll.
+3. Read the output and the report, add a line to `RUNLOG.md`, then decide the next step.
+4. If the exit code is not 0 or the report is missing, read `raw/*.err` first and retry at most once. If it fails again, record it and pause to ask the owner.
 
-隔离调用（独立实现、对抗求解）：
+Isolated calls (independent implementation, adversarial solves):
 
-- 先用 `tools/setup_probes.sh` 在仓库外建一个只含题面和数据的目录。
-- 再把那个目录作为最后一个参数传给 `tools/run_agent_step.sh`。命令会在那个目录里运行，用 agent 自己的沙箱选项限制它只能在那里写文件。
-- 隔离提示里只能有题面原文和交付要求，不提参考解、结构、设计笔记或总日志。
+- First build a folder outside the repository with `tools/setup_probes.sh`, holding only the statement and the data.
+- Then pass that folder as the last argument to `tools/run_agent_step.sh`. The command runs in that folder, and the agent's own sandbox options limit it to writing only there.
+- The isolated prompt holds only the original statement and the delivery requirements. It never mentions the reference solution, the structure, the design notes or the run log.
 
-## 暂停点
+## Pause points
 
-只有这些情况停下来问负责人：
+Stop and ask the owner only in these cases:
 
-1. 设计循环（第 3 到 6 步）跑满 3 轮，原型盲测仍然没过。
-2. 两方的分歧无法用实验裁决。
-3. 对抗方连续两次调用失败，或者工具和环境问题半小时内解决不了。
-4. 第 11 步完成时：提交和对外行动只能由人来做。
-5. 碰到用量上限，或者总运行时间超过 10 小时。不要反复重试，记下停在哪一步、从哪里恢复。
+1. The design loop (steps 3 to 6) has run 3 full rounds and the prototype blind test still fails.
+2. The two sides disagree in a way no experiment can settle.
+3. The attacker's call fails twice in a row, or a tool or environment problem is not solved within half an hour.
+4. Step 11 is done: hand-off and any outside action are for a person only.
+5. A usage limit is hit, or the total run time passes 10 hours. Do not retry again and again; record which step it stopped at and where to resume.
 
-每次暂停都在 `RUNLOG.md` 写一行 `PAUSE`，说明原因和需要负责人回答的问题。
+At every pause, write a `PAUSE` line in `RUNLOG.md` with the reason and the question the owner needs to answer.

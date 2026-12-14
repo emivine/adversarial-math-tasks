@@ -1,66 +1,68 @@
-# 经验总结
+# Lessons
 
-下面是做一批基准任务后留下的通用结论。证据来自这一个项目的探针和关卡结果，样本不大，换了模型或评测方式可能不再成立。
+[中文版](lessons.zh.md)
 
-## 强 agent 怎样解题
+These are the general conclusions left after building a batch of benchmark tasks. The evidence comes from the probes and gate results of this one project. The samples are small, and the conclusions may not hold for other models or other ways of scoring.
 
-高配的强 agent 通常会：
+## How strong agents solve tasks
 
-- 把数据说明里每一句类别事实当成清单，逐条去查。
-- 按时间、分组、空间做表，自己画图再看图。
-- 用误差变量回归、似然和信息准则比较、置换检验、bootstrap、多个随机种子。
-- 在一切能观测的量上做整体验证。
-- 外推时比较几种形式，用说明的措辞拍板，并写出假设错了会差多少。
+A strong agent at a high setting usually:
 
-所以，交代了的、看得见的、能在可观测量上验证的结构，它基本都会做对。
+- Treats every categorical fact in the data notes as a checklist, and checks them one by one.
+- Builds tables by time, group and space, and draws plots to look at.
+- Uses errors-in-variables regression, likelihood and information-criterion comparisons, permutation tests, the bootstrap, and several random seeds.
+- Validates globally on every observable quantity.
+- When extrapolating, compares several functional forms, decides by the wording of the notes, and states how far off it would be if the assumption were wrong.
 
-低配的 agent 也不弱：说明里交代的机制、领域里最先会试的几个特征，它都会做对。它也会自己构造邻居特征、时间间隔特征和滞后特征。
+So any structure that is described, visible, and checkable on observables, it will almost always get right.
 
-## 什么能带来难度
+An agent at a low setting is not weak either. It gets right the mechanisms the notes describe and the first few features anyone in the field would try. It also builds its own neighbour features, time-gap features and lag features.
 
-挡不住强 agent 的：
+## What creates difficulty
 
-- 同一行、同一天、同一时刻看得见的结构，叠多少层都没用。
-- 每种都"几乎必被找到"的陷阱。加层只是增加工作量，不增加失手率。
+What does not stop a strong agent:
 
-还能带来难度的：
+- Structure visible within the same row, the same day or the same moment, however many layers are stacked.
+- Traps that are each "almost certain to be found". Adding layers only adds work, not failure rate.
 
-- 跨期的记忆效应，或组层面的滞后效应，而且历史里没有现成的反事实单位。
-- 只影响外推部分、在可观测量上验证不了，但数据能识别的形式。
-- 最优点落在历史范围外一点，又在权重最大的那一块。
-- 两三种彼此独立、每种都有相当失手率的错法叠在一起。
+What can still create difficulty:
 
-## 公平性
+- Memory effects across periods, or lagged effects at the group level, with no ready-made counterfactual unit in the history.
+- A functional form that affects only the extrapolated part, cannot be validated on observables, but is identifiable from the data.
+- An optimum that lies a little outside the historical range, in the part that carries the most weight.
+- Two or three independent wrong routes, each with a sizeable failure rate, stacked together.
 
-- 每个影响评分的因果渠道，都要在材料里说明它可能存在。形式、滞后和大小可以不给。
-- 说明里的安慰话（same kind of、do not change、independent、stable）要逐句对照生成器，必须字面成立。
-- 题面写的阈值必须和验证器一致，不能有没写出来的容差。
-- 读失败轨迹时，区分"判断失误"和"材料否认或从没给机会知道的事实"。后者是题目的问题。
-- 修掉公平性问题后，之前的盲测结果作废，要重测。
-- 每个评分输出都要挡住自然的零模型。只靠零模型就能通过的输出不要评分。
+## Fairness
 
-## 选题
+- For every causal channel that affects the score, the materials must say that it may exist. Its form, lag and size can be left out.
+- Check each reassuring phrase in the notes (same kind of, do not change, independent, stable) against the generator, line by line. Each must be literally true.
+- A threshold written in the statement must match the verifier, with no unstated tolerance.
+- When reading failed traces, separate "a judgment error" from "a fact the materials denied or never gave a chance to learn". The second is the task's fault.
+- After fixing a fairness problem, earlier blind-test results are void. Test again.
+- Every scored output must beat the natural null model. Do not score an output that the null model alone can pass.
 
-开工第一天先过三关，再写代码：
+## Choosing a topic
 
-1. **题材要新。** 领域里最经典、最常拿来做例子的题大概率撞车。
-2. **评的是对系统的推断。** 运营方案和"从合成记录里还原埋进去的常数"都不够好，优先用真实数据。
-3. **写下强 agent 会怎么做。** 把全部评分渠道按类别写进说明以后，难度还要站得住，否则换题。
+On the first day, pass three checks before writing any code:
 
-换领域重做自己的旧题也算重复，表面改得再彻底也一样。
+1. **The topic must be new.** The most classic problems in a field, the ones always used as examples, are likely to collide with existing tasks.
+2. **Score inference about a system.** An operations plan, or "recover the constant buried in synthetic records", is not good enough. Prefer real data.
+3. **Write down what a strong agent would do.** Once every scoring channel is described by category in the notes, the difficulty must still stand. If not, change the topic.
 
-## 探针怎么用
+Rebuilding one of your own old tasks in a new domain also counts as a duplicate, however thoroughly the surface is changed.
 
-- 第一版原型就用强 agent 隔离求解 2 次。30 分钟内大余量解出，就换题或换难度来源，不要一层层加。
-- 求解次数会高估通过率，要同时看用时和余量：约 1 小时且贴关，和几分钟大余量，意义完全不同。
-- 设止损：两轮加难后强 agent 仍然解出，就停下来重新考虑。
-- 用真实的预测说话。预计通不过的，直接说不建议提交。
+## How to use probes
 
-## 流程卫生
+- On the very first prototype, have a strong agent solve it in isolation twice. If it solves it within 30 minutes with a wide margin, change the topic or the source of difficulty. Do not add layers one by one.
+- Solve counts overstate the pass rate. Look at time and margin too: about an hour and just past the gate means something very different from a few minutes with a wide margin.
+- Set a stop-loss: if the strong agent still solves it after two rounds of hardening, stop and rethink.
+- Speak with real predictions. If you expect a task to fail, say plainly that you do not recommend handing it off.
 
-- 长任务放后台，只按自己进程树的 PID 发信号。按名字匹配可能误杀别的会话的进程。
-- 盲测要等完成通知再计分。中间产物可能得出和最终结果相反的结论。
-- 盲测期间提交标题保持中性。
-- 开工前确认各 agent 的用量额度。额度用完时的报错可能混进结果。
-- 真值评估一开始就做成查表，优化和扫描会快很多。
-- 数据说明由生成器的参数生成，避免文字和数据对不上。
+## Process hygiene
+
+- Run long jobs in the background, and signal only PIDs from your own process tree. Matching by name can kill another session's processes.
+- Wait for the completion notice before scoring a blind test. Intermediate output can point to the opposite conclusion from the final result.
+- Keep commit titles neutral during blind tests.
+- Check each agent's usage quota before starting. The error message when a quota runs out can get mixed into results.
+- Make the ground-truth evaluation a lookup table from the start. Optimization and sweeps become much faster.
+- Generate the data notes from the generator's parameters, so the text and the data cannot drift apart.

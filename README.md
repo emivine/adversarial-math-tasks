@@ -29,9 +29,9 @@ The author alone can hardly tell whether these hold. This workflow turns them in
 
 | Path | Contents |
 |---|---|
-| [docs/workflow.md](docs/workflow.md) | The 12-step workflow, how the two agents split the work, information isolation rules (Chinese) |
-| [docs/relay-protocol.md](docs/relay-protocol.md) | A relay protocol for one session to run every step on its own (Chinese) |
-| [docs/lessons.md](docs/lessons.md) | General lessons from building the math tasks (Chinese) |
+| [docs/workflow.md](docs/workflow.md) | The 12-step workflow, how the two agents split the work, information isolation rules ([中文](docs/workflow.zh.md)) |
+| [docs/relay-protocol.md](docs/relay-protocol.md) | A relay protocol for one session to run every step on its own ([中文](docs/relay-protocol.zh.md)) |
+| [docs/lessons.md](docs/lessons.md) | General lessons from building the math tasks ([中文](docs/lessons.zh.md)) |
 | [docs/multi-agent-workflow.md](docs/multi-agent-workflow.md) | Physics: the multi-agent pipeline, with roles, coordination, resource pooling, cost savings and what sets difficulty ([中文](docs/multi-agent-workflow.zh.md)) |
 | [docs/physics-examples.md](docs/physics-examples.md) | Physics: two worked example questions, the anatomy behind them, anti-examples and a checklist ([中文](docs/physics-examples.zh.md)) |
 | [examples/](examples/) | A numeric check that reproduces every number in the physics examples |
@@ -126,9 +126,9 @@ New math tasks are on hold. The project will keep developing.
 
 | 路径 | 内容 |
 |---|---|
-| [docs/workflow.md](docs/workflow.md) | 12 步流程、两个 agent 的分工、信息隔离规则 |
-| [docs/relay-protocol.md](docs/relay-protocol.md) | 一个会话自动跑完全部步骤的接力协议 |
-| [docs/lessons.md](docs/lessons.md) | 做数学题过程中总结的通用经验 |
+| [docs/workflow.zh.md](docs/workflow.zh.md) | 12 步流程、两个 agent 的分工、信息隔离规则（[English](docs/workflow.md)） |
+| [docs/relay-protocol.zh.md](docs/relay-protocol.zh.md) | 一个会话自动跑完全部步骤的接力协议（[English](docs/relay-protocol.md)） |
+| [docs/lessons.zh.md](docs/lessons.zh.md) | 做数学题过程中总结的通用经验（[English](docs/lessons.md)） |
 | [docs/multi-agent-workflow.zh.md](docs/multi-agent-workflow.zh.md) | 物理：多 agent 流水线，包括角色、协同、资源整合、节省资源、难度从哪里来（[English](docs/multi-agent-workflow.md)） |
 | [docs/physics-examples.zh.md](docs/physics-examples.zh.md) | 物理：两道完整的示例题、背后的结构、反例和检查清单（[English](docs/physics-examples.md)） |
 | [examples/](examples/) | 复现物理示例中每个数字的数值检查脚本 |
